@@ -243,11 +243,11 @@ abstract class Refinery implements RefineryContract
      * Set the class to be used for the attachment.
      *
      * @param string|callable $className
-     * @param callable|bool   $callback
+     * @param callable|null   $callback
      * @return array
      * @throws AttachmentClassNotFound
      */
-    public function attach($className, callable $callback = null)
+    public function attach($className, ?callable $callback = null)
     {
         // If the user has passed through a callable item then we want
         // to attach the raw result of that call.
@@ -266,11 +266,11 @@ abstract class Refinery implements RefineryContract
      * Alias for the attach method.
      *
      * @param string   $className
-     * @param callable $callback
+     * @param callable|null $callback
      * @return array
      * @throws AttachmentClassNotFound
      */
-    public function embed($className, callable $callback = null)
+    public function embed($className, ?callable $callback = null)
     {
         return $this->attach($className, $callback);
     }
@@ -279,11 +279,11 @@ abstract class Refinery implements RefineryContract
      * Alias for the attach method.
      *
      * @param string   $className
-     * @param callable $callback
+     * @param callable|null $callback
      * @return array
      * @throws AttachmentClassNotFound
      */
-    public function nest($className, callable $callback = null)
+    public function nest($className, ?callable $callback = null)
     {
         return $this->attach($className, $callback);
     }

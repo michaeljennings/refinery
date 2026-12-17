@@ -2,14 +2,78 @@
 
 namespace Michaeljennings\Refinery\Tests;
 
-use PHPUnit_Framework_TestCase;
+use ArrayIterator;
+use Michaeljennings\Refinery\Exceptions\AttachmentClassNotFound;
+use Michaeljennings\Refinery\Exceptions\RefineryMethodNotFound;
+use Michaeljennings\Refinery\Refinery;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 use stdClass;
+use TypeError;
 
-class RefineryTest extends PHPUnit_Framework_TestCase
+class RefineryTest extends TestCase
 {
-    /**
-     * @test
-     */
+    public static function attachmentMethods(): array
+    {
+        return [
+            'attach' => ['attach'],
+            'embed' => ['embed'],
+            'nest' => ['nest'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('attachmentMethods')]
+    public function it_preserves_the_optional_attachment_callback(string $method): void
+    {
+        $refinery = new ArrayRefinery();
+        $callback = static fn ($item) => $item;
+
+        foreach ([
+            $refinery->{$method}(FooBarArrayRefinery::class),
+            $refinery->{$method}(FooBarArrayRefinery::class, null),
+        ] as $attachment) {
+            $this->assertInstanceOf(FooBarArrayRefinery::class, $attachment['class']);
+            $this->assertNull($attachment['callback']);
+        }
+
+        $attachment = $refinery->{$method}(FooBarArrayRefinery::class, $callback);
+        $this->assertInstanceOf(FooBarArrayRefinery::class, $attachment['class']);
+        $this->assertSame($callback, $attachment['callback']);
+
+        $this->expectException(TypeError::class);
+        $refinery->{$method}(FooBarArrayRefinery::class, false);
+    }
+
+    #[Test]
+    public function it_attaches_values_to_objects_that_support_the_attachment_property(): void
+    {
+        $refinery = new class extends Refinery {
+            protected function setTemplate($item)
+            {
+                return $item;
+            }
+
+            public function label()
+            {
+                return $this->attach(static fn ($item) => 'refined');
+            }
+        };
+
+        $dynamic = new stdClass();
+        $declared = new class {
+            public string $label;
+        };
+
+        $refined = $refinery->bring('label')->refine(new ArrayIterator([$dynamic, $declared]));
+
+        $this->assertSame([$dynamic, $declared], $refined);
+        $this->assertSame('refined', $dynamic->label);
+        $this->assertSame('refined', $declared->label);
+    }
+
+    #[Test]
     public function it_refines_an_array()
     {
         $refinery = new ArrayRefinery();
@@ -38,9 +102,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertContains('quux1', $refined);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_refines_an_object()
     {
         $refinery = new ObjectRefinery();
@@ -66,9 +128,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertContains('quux1', $refined);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_refines_multiple_arrays()
     {
         $refinery = new ArrayRefinery();
@@ -130,9 +190,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertContains('quux1', $refined[0]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_refines_multiple_objects()
     {
         $refinery = new ObjectRefinery();
@@ -161,9 +219,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertContains('quux1', $refined[0]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_embeds_into_the_refined_array()
     {
         $refinery = new ArrayRefinery();
@@ -196,9 +252,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertContains('quux1', $refined);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_retains_keys_where_appropriate()
     {
         $refinery = new NamedArrayRefinery();
@@ -230,9 +284,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertArrayHasKey('namedKey', $refined);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_embeds_from_an_object()
     {
         $refinery = new ObjectRefinery();
@@ -262,10 +314,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertContains('quux1', $refined);
     }
 
-    /**
-     * @test
-     * @expectedException \Michaeljennings\Refinery\Exceptions\AttachmentClassNotFound
-     */
+    #[Test]
     public function it_throws_an_exception_if_attachment_class_is_not_found()
     {
         $refinery = new ArrayRefinery();
@@ -286,13 +335,11 @@ class RefineryTest extends PHPUnit_Framework_TestCase
             ],
         ];
 
+        $this->expectException(AttachmentClassNotFound::class);
         $refinery->bring('classDoesNotExist')->refine($raw);
     }
 
-    /**
-     * @test
-     * @expectedException \Michaeljennings\Refinery\Exceptions\RefineryMethodNotFound
-     */
+    #[Test]
     public function it_throws_an_exception_if_the_attachment_has_not_been_set()
     {
         $refinery = new ArrayRefinery();
@@ -313,12 +360,11 @@ class RefineryTest extends PHPUnit_Framework_TestCase
             ],
         ];
 
+        $this->expectException(RefineryMethodNotFound::class);
         $refinery->bring('notSet')->refine($raw);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_attaches_a_raw_attachment()
     {
         $refinery = new ArrayRefinery();
@@ -336,9 +382,7 @@ class RefineryTest extends PHPUnit_Framework_TestCase
         $this->assertEquals('foobar', $refined['fooBarRaw']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_attaches_a_raw_attachment_from_an_object()
     {
         $refinery = new ObjectRefinery();
