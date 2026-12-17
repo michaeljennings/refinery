@@ -1,3 +1,6 @@
 /vendor/
 /.idea
 composer.lock
+/docs/specs/
+.phpunit.result.cache
+/build/

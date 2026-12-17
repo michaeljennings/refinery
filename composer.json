@@ -13,11 +13,10 @@
         }
     ],
     "require": {
-        "php": ">=5.4.0"
+        "php": ">=8.2"
     },
     "require-dev": {
-        "satooshi/php-coveralls": "1.0.*",
-        "phpunit/phpunit": "^5.7"
+        "phpunit/phpunit": "^11.5.57 || ^12.5.38 || ^13.5"
     },
     "autoload": {
         "psr-4": {
@@ -29,5 +28,8 @@
             "Michaeljennings\\Refinery\\Tests\\": "tests/"
         }
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "scripts": {
+        "test": "phpunit"
+    }
 }

@@ -34,29 +34,29 @@ interface Refinery
      * Set the class to be used for the attachment.
      *
      * @param string        $className
-     * @param callable $callback
+     * @param callable|null $callback
      * @return array
      * @throws \Michaeljennings\Refinery\Exceptions\AttachmentClassNotFound
      */
-    public function attach($className, callable $callback = null);
+    public function attach($className, ?callable $callback = null);
 
     /**
      * Alias for the attach method.
      *
      * @param string   $className
-     * @param callable $callback
+     * @param callable|null $callback
      * @return array
      * @throws \Michaeljennings\Refinery\Exceptions\AttachmentClassNotFound
      */
-    public function embed($className, callable $callback = null);
+    public function embed($className, ?callable $callback = null);
 
     /**
      * Alias for the attach method.
      *
      * @param string   $className
-     * @param callable $callback
+     * @param callable|null $callback
      * @return array
      * @throws \Michaeljennings\Refinery\Exceptions\AttachmentClassNotFound
      */
-    public function nest($className, callable $callback = null);
+    public function nest($className, ?callable $callback = null);
 }
