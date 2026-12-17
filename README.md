@@ -1,4 +1,4 @@
-# Refinery [![Latest Stable Version](https://poser.pugx.org/michaeljennings/refinery/v/stable)](https://packagist.org/packages/michaeljennings/refinery) [![Build Status](https://travis-ci.org/michaeljennings/refinery.svg?branch=v0.1.1)](https://travis-ci.org/michaeljennings/refinery)
+# Refinery [![Latest Stable Version](https://poser.pugx.org/michaeljennings/refinery/v/stable)](https://packagist.org/packages/michaeljennings/refinery) [![Tests](https://github.com/michaeljennings/refinery/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/michaeljennings/refinery/actions/workflows/tests.yml) [![Coverage Status](https://coveralls.io/repos/github/michaeljennings/refinery/badge.svg?branch=master)](https://coveralls.io/github/michaeljennings/refinery?branch=master)
 
 This project aims to add a layer of abstraction between your backend data store and the front end code. If you make an edit to 
 the way your data is stored this can often end up in you needing to make a lot of front end changes. This project helps by 
@@ -9,11 +9,13 @@ formatting your data in one place so that if your back end changes, it won't eff
 Below is a basic example of how to use refinery.
 
 ```php
+use Michaeljennings\Refinery\Refinery;
+
 // Here we have a product we want to refine
 class Product
 {
-    public $price = 10
-    public $description = 'Something really cool!'
+    public $price = 10;
+    public $description = 'Something really cool!';
 }
 
 // So we create a product refinery where we set the product template
@@ -49,16 +51,21 @@ var_dump($refinery->refine($product));
     - [Using External Data](#using-external-data)
     - [Custom Attachments](#custom-attachments)
     - [Raw Attachments](#raw-attachments)
+- [Running the tests](#running-the-tests)
 
 ## Installation
 
-Run `composer require michaeljennings/refinery`.
+Refinery 2.x requires PHP 8.2 or later. The test matrix includes PHP 8.2, 8.3, 8.4, 8.5 and 8.6.
 
-Or add the package to your `composer.json`.
+Install using Composer.
 
+```sh
+composer require "michaeljennings/refinery:^2.0"
 ```
-"michaeljennings/refinery": "~1.0";
-```
+
+### Upgrading from Refinery 1.x
+
+Upgrade your application to PHP 8.2 or later before installing Refinery 2.x. The `attach()`, `embed()` and `nest()` methods continue to accept an omitted callback, an explicit `null` or a callable. If you override these methods or implement the Refinery interface directly, declare nullable callback parameters explicitly to avoid PHP 8.4+ deprecations.
 
 ## Usage
 
@@ -67,7 +74,7 @@ To create a new refinery simply extend the `Michaeljennings\Refinery\Refinery`.
 ```php
 use Michaeljennings\Refinery\Refinery;
 
-class Foo extends Refinery 
+abstract class Foo extends Refinery
 {
   
 }
@@ -108,7 +115,7 @@ following.
 
 ```php
 class Product {
-  public price = '10';
+  public $price = '10';
 }
 
 class ProductRefinery extends Refinery {
@@ -123,7 +130,7 @@ class ProductRefinery extends Refinery {
 $product = new Product();
 $refinery = new ProductRefinery();
 
-$refinedProduct = $refinery->refine($product); // ['price' => 10.00]
+$refinedProduct = $refinery->refine($product); // ['price' => '10.00']
 
 ```
 
@@ -149,7 +156,7 @@ $product = [
             'size' => 'Large',
         ]
     ]
-]
+];
 ```
 
 This parent and child data will usually be refined in the same way in every area it is used within your application, therefore it makes sense to move it into it's own class so that it can be reused.
@@ -177,7 +184,7 @@ class ProductRefinery extends Refinery
 
     public function variants()
     {
-        return $this->attach(CategoryRefinery::class);
+        return $this->attach(VariantRefinery::class);
     }
 }
 ```
@@ -189,7 +196,7 @@ These attachments will only be brought with the item when the `bring` method is 
 $refinedProduct = $productRefinery->refine($product);
 
 // Will refine the product, category, and the variants.
-$refinedProductWithAttachments $productRefinery->bring('category', 'variants')->refine($product);
+$refinedProductWithAttachments = $productRefinery->bring('category', 'variants')->refine($product);
 ```
 
 When you attempt to bring attachments it will look for methods on the refinery class with the specified attachment name.
@@ -197,12 +204,14 @@ When you attempt to bring attachments it will look for methods on the refinery c
 For example if we were to do the following:
 
 ```php
-$refinedProductWithAttachments $productRefinery->bring('category')->refine($product);
+$refinedProductWithAttachments = $productRefinery->bring('category')->refine($product);
 ```
 
 There would need to be a method called `category` on our product refinery.
 
 The refinery will then attempt to pass the category property from the product to the category refinery.
+
+When returning an object from `setTemplate()`, make sure it supports the attachment properties. Use declared properties or an object such as `stdClass` that permits dynamic properties.
 
 Attachments can also be multidimensional. For example below we are bringing a product with it's category, and then we are bringing the category's meta data.
 
@@ -295,4 +304,11 @@ class ProductRefinery extends Refinery
         });
     }
 }
+```
+
+## Running the tests
+
+```sh
+composer install
+composer test
 ```
